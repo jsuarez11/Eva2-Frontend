@@ -1,0 +1,13 @@
+import api from '@/api'
+
+export default {
+  register(payload) {
+    return api.post('/register', payload)
+  },
+  login(payload) {
+    return api.post('/login', payload)
+  },
+  me() {
+    return api.get('/me')
+  },
+}
