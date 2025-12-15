@@ -3,6 +3,9 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import authService from '@/service/authService'
+import { useToast } from 'vue-toast-notification'
+
+const toast = useToast()
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -19,6 +22,7 @@ async function handleRegister() {
     //VALIDAR PASSWORDS IGUALES
     if (password.value !== confirmPassword.value) {
       error.value = 'Las contraseñas no coinciden'
+      toast.error(error.value, { position: 'top-right' })
       return
     }
 
@@ -41,18 +45,26 @@ async function handleRegister() {
 
     //MANDAR A HOME
     router.push('/login')
+    toast.success('Usuario registrado correctamente', { position: 'top-right' })
   } catch (err) {
     //MOSTRAR ERROR
     error.value = err
+    toast.error('Error en el registro: ' + err, { position: 'top-right' })
   } finally {
     isLoading.value = false
   }
+}
+
+//FUNCION PARA ENVIAR A LOGIN
+const handlePrev = () => {
+  router.push('/login')
 }
 </script>
 
 <template>
   <article class="container">
     <div class="register">
+      <button @click="handlePrev" class="button_prev"><-</button>
       <h1>Registrate</h1>
       <form @submit.prevent="handleRegister">
         <div>
@@ -114,20 +126,16 @@ async function handleRegister() {
           />
         </div>
 
-        <p v-if="error" class="error">
-          {{ error }}
-        </p>
-
         <button type="submit" :disabled="isLoading">Registrarse</button>
       </form>
     </div>
   </article>
 </template>
 
-<style>
+<style scoped>
 .container {
   width: 100%;
-  height: 100%;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -190,5 +198,8 @@ button {
 button:hover {
   transform: scale(1.03);
   transition: all ease 0.3s;
+}
+.button_prev {
+  align-self: flex-start;
 }
 </style>

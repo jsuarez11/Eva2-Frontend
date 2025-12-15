@@ -10,4 +10,7 @@ export default {
   me() {
     return api.get('/me')
   },
+  logout() {
+    return api.post('/logout')
+  },
 }

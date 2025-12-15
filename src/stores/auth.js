@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { defineStore } from 'pinia'
+import authService from '@/service/authService'
 
 export const useAuthStore = defineStore('auth', () => {
   const router = useRouter()
@@ -8,10 +9,12 @@ export const useAuthStore = defineStore('auth', () => {
   //ESTADO
   //LEER TOKEN DEL LOCAL STORAGE
   const token = ref(localStorage.getItem('token') || null)
-  const user = ref(JSON.parse(localStorage.getItem('user')) || null)
+  // EL USUARIO INICIA VACÍO
+  const user = ref(null)
 
   //GETTERS
   const isAuthenticated = computed(() => !!token.value)
+  const isAdmin = computed(() => user.value?.isAdmin === 1)
 
   //ACCIONES
   function setToken(newToken) {
@@ -21,24 +24,34 @@ export const useAuthStore = defineStore('auth', () => {
 
   function setUser(userData) {
     user.value = userData
-    localStorage.setItem('user', JSON.stringify(userData))
+  }
+
+  async function fetchUser() {
+    try {
+      const response = await authService.me()
+      setUser(response.data)
+    } catch (error) {
+      authService.logout()
+      logout()
+    }
   }
 
   function logout() {
     token.value = null
     user.value = null
     localStorage.removeItem('token')
-    localStorage.removeItem('user')
 
     router.push('/login')
   }
 
   return {
+    fetchUser,
     token,
     user,
     isAuthenticated,
     setToken,
     setUser,
     logout,
+    isAdmin,
   }
 })

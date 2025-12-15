@@ -34,7 +34,7 @@ async function handleLogin() {
     store.setUser(userResponse.data)
 
     //MANDAR A HOME
-    router.push('/')
+    router.push({ name: 'inicio' })
   } catch (err) {
     error.value = err
   } finally {
@@ -79,10 +79,10 @@ async function handleLogin() {
   </article>
 </template>
 
-<style>
+<style scoped>
 .container {
   width: 100%;
-  height: 100%;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,5 +164,9 @@ button:hover {
   text-decoration: underline;
   font-weight: bold;
   transition: all ease-in 0.3s;
+}
+.error {
+  color: red;
+  font-size: 25px;
 }
 </style>
